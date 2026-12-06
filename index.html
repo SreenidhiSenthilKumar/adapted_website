@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adapted</title>
+  <meta name="description" content="Adapted — a serial exploration of biomimicry. Catch a specimen from the claw machine to open its issue." />
+  <link rel="preload" href="assets/fonts/ABCArealTrial-Regular.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="assets/fonts/ABCArealTrial-Medium.otf" as="font" type="font/otf" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=20261204b" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="home">
+  <a href="#index" id="skip" class="skip">Skip to the issue list</a>
+
+  <header class="site-nav site-nav--home">
+    <a class="site-logo" href="index.html" aria-label="Adapted — home">ADAPTED<span class="site-dot" aria-hidden="true"></span></a>
+    <nav class="site-links" aria-label="Site"><a href="store.html">STORE</a><a href="about.html">ABOUT</a></nav>
+  </header>
+
+  <h1 class="sr-only">Adapted — A Serial Exploration of Biomimicry</h1>
+
+  <main id="stage" aria-label="Claw machine. Use the arrow keys to steer and Space to grab, or pick an issue from the list."></main>
+
+  <nav id="index" aria-label="Issues">
+    <ol></ol>
+  </nav>
+
+  <div class="controls" aria-label="Claw controls">
+    <div id="joy" class="joy" role="application" aria-label="Joystick: drag to steer the claw">
+      <span id="joy-nub" class="joy-nub"></span>
+    </div>
+    <button id="grab" class="grab" type="button" aria-label="Grab"></button>
+    <p id="status" class="sr-only" aria-live="polite"></p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="wipe" class="wipe" aria-hidden="true"></div>
+
+  <noscript><p class="noscript">This page needs JavaScript for the claw machine. You can still <a href="read.html?issue=attach">read Issue 01: Attach</a>.</p></noscript>
+  <script type="module" src="main.js?v=20261204b"></script>
+</body>
+</html>

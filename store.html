@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Store — Adapted</title>
+  <meta name="description" content="Print editions of Adapted, a serial exploration of biomimicry." />
+  <link rel="preload" href="assets/fonts/ABCArealTrial-Regular.otf" as="font" type="font/otf" crossorigin />
+  <link rel="preload" href="assets/fonts/ABCArealTrial-Medium.otf" as="font" type="font/otf" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=20261204b" />
+</head>
+<body class="reader store">
+  <a href="#sh-grid" class="skip">Skip to the products</a>
+  <header class="r-top">
+    <div class="r-top-row site-nav">
+      <a class="site-logo" href="index.html" aria-label="Adapted — home">ADAPTED<span class="site-dot" aria-hidden="true"></span></a>
+      <nav class="site-links" aria-label="Site"><a href="store.html" aria-current="page">STORE</a><a href="about.html">ABOUT</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="sr-only">Store</h1>
+    <div class="sh-filters" role="group" aria-label="Filter products">
+      <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="pill" data-filter="set" aria-pressed="false">Set</button>
+      <button type="button" class="pill" data-filter="issue" aria-pressed="false">Single issues</button>
+      <button type="button" class="pill" data-filter="animal" aria-pressed="false">Animals</button>
+      <button type="button" class="pill" data-filter="plant" aria-pressed="false">Plants</button>
+      <button type="button" class="pill sh-pick" id="sh-pick"><span class="sh-pick-dot" aria-hidden="true"></span>Pick for me</button>
+      <div class="sh-sort">
+        <button type="button" class="pill sh-sort-btn" id="sh-sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-sort-list"><span id="sh-sort-label">Sort</span><span class="sh-caret" aria-hidden="true"></span></button>
+        <ul class="sh-sort-list" id="sh-sort-list" role="listbox" aria-label="Sort products" tabindex="-1" hidden>
+          <li role="option" data-sort="az" aria-selected="false">Alphabetically, A–Z</li>
+          <li role="option" data-sort="za" aria-selected="false">Alphabetically, Z–A</li>
+          <li role="option" data-sort="price-asc" aria-selected="false">Price, low to high</li>
+          <li role="option" data-sort="price-desc" aria-selected="false">Price, high to low</li>
+          <li role="option" data-sort="new" aria-selected="false">Date, new to old</li>
+          <li role="option" data-sort="old" aria-selected="false">Date, old to new</li>
+        </ul>
+      </div>
+    </div>
+    <ul class="sh-grid" id="sh-grid"></ul>
+    <p class="sh-empty" id="sh-empty" hidden>Nothing here yet.</p>
+    <dialog class="sh-sheet" id="sh-sheet" aria-labelledby="sh-title" tabindex="-1"></dialog>
+  </main>
+
+  <footer class="site-foot"></footer>
+
+  <script type="module">
+    import { BOOKS } from './js/books-data.js';
+    import { renderFooter } from './js/footer.js';
+    renderFooter(document.querySelector('.site-foot'), { bg: '#F36145', fg: '#F3D8FE' });   // orange + lilac
+
+    /* ---------------------------------------------------------------- edit here
+       PRICE: shown under each product, e.g. '$20.00'. Leave '' to show "Price coming soon".
+       BUY:   the link the Buy button goes to (your shop / checkout). Leave '' until you have it.
+       Photos: put scans in assets/img/store/ as <key>.jpg, <key>-2.jpg, <key>-3.jpg, <key>-4.jpg
+               (keys: bundle, attach, protect, regulate, move, conceal, grow).
+               Until a photo exists, a fill colour shows instead. */
+    const PRICE = { bundle: '', attach: '', protect: '', regulate: '', move: '', conceal: '', grow: '' };
+    const BUY = { bundle: '', attach: '', protect: '', regulate: '', move: '', conceal: '', grow: '' };
+    // RELEASED: release order for the date sort (higher = newer).
+    const RELEASED = { attach: 1, protect: 2, regulate: 3, move: 4, conceal: 5, grow: 6, bundle: 7 };
+
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const six = BOOKS.slice(0, 6);
+    // for the Animals / Plants filter
+    const KINGDOM = { attach: 'animal', protect: 'animal', regulate: 'plant', move: 'animal', conceal: 'animal', grow: 'plant' };
+    const product = (b) => {
+      const rf = b.reflection;
+      return {
+        key: b.key,
+        tags: ['issue', KINGDOM[b.key]],
+        title: `Adapted ${b.issue}: ${b.name}`,
+        fills: [b.colorA, b.colorB, b.colorA, b.colorB],
+        text: [
+          `${b.subtitle}. Issue ${b.issue} follows ${b.organism.toLowerCase()} from biological adaptation to designed object: ${rf.head[1].toLowerCase()}.`,
+          rf.summary,
+        ],
+        contents: [...b.sections.map((s) => s.title), 'Reflection'],
+        read: `read.html?issue=${b.key}`,
+      };
+    };
+    const ITEMS = [
+      {
+        key: 'bundle',
+        tags: ['set'],
+        title: 'Adapted 01–06: The First Six',
+        fills: six.map((b) => b.colorA),
+        stripes: six.map((b) => b.colorA),
+        text: [`Issues 01 to 06 together as one set: ${six.map((b) => b.name).join(', ')}.`, 'Six organisms, six adaptations, six designed objects. The complete first season of the series.'],
+        contents: six.map((b) => `${b.issue} ${b.name} — ${b.organism}`),
+      },
+      ...BOOKS.map(product),
+    ];
+
+    const photo = (key, n) => `assets/img/store/${key}${n > 1 ? '-' + n : ''}.jpg`;
+    const fill = (it, n) => it.stripes && n === 0
+      ? `<span class="sh-stripes">${it.stripes.map((c) => `<i style="background:${c}"></i>`).join('')}</span>`
+      : `<span class="sh-fill" style="background:${it.fills[n % it.fills.length]}"></span>`;
+    // a fill colour with the scan laid on top once it exists
+    const image = (it, n) => `${fill(it, n)}<img src="${photo(it.key, n + 1)}" alt="" loading="lazy" onerror="this.remove()" />`;
+    const price = (it) => PRICE[it.key] || 'Price coming soon';
+
+    // grid of products
+    document.getElementById('sh-grid').innerHTML = ITEMS.map((it) => `
+      <li data-tags="${it.tags.join(' ')}"><button type="button" class="sh-card" data-key="${it.key}" aria-haspopup="dialog">
+        <span class="sh-img">${image(it, 0)}</span>
+        <span class="sh-name">${esc(it.title)}</span>
+        <span class="sh-price">${esc(price(it))}</span>
+      </button></li>`).join('');
+
+    // sort menu: reorders the cards in place
+    const grid = document.getElementById('sh-grid');
+    const num = (k) => { const v = parseFloat(String(PRICE[k] || '').replace(/[^0-9.]/g, '')); return Number.isFinite(v) ? v : null; };
+    const byPrice = (dir) => (a, b) => { const x = num(a), y = num(b); if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1; return dir * (x - y); };
+    const title = (k) => ITEMS.find((i) => i.key === k).title.split(': ').pop();   // sort by the name after "Adapted 01:"
+    const SORTS = {
+      az: (a, b) => title(a).localeCompare(title(b)),
+      za: (a, b) => title(b).localeCompare(title(a)),
+      'price-asc': byPrice(1),
+      'price-desc': byPrice(-1),
+      new: (a, b) => RELEASED[b] - RELEASED[a],
+      old: (a, b) => RELEASED[a] - RELEASED[b],
+    };
+    const order = ITEMS.map((i) => i.key);
+    const sortBtn = document.getElementById('sh-sort-btn'), sortList = document.getElementById('sh-sort-list'), sortLabel = document.getElementById('sh-sort-label');
+    const opts = [...sortList.querySelectorAll('[role="option"]')];
+    let cur = -1;
+    const openSort = () => { sortList.hidden = false; sortBtn.setAttribute('aria-expanded', 'true'); focusOpt(Math.max(cur, 0)); };
+    const closeSort = (back = true) => { sortList.hidden = true; sortBtn.setAttribute('aria-expanded', 'false'); if (back) sortBtn.focus(); };
+    const focusOpt = (i) => { opts.forEach((o, k) => o.classList.toggle('is-focus', k === i)); sortList.setAttribute('aria-activedescendant', opts[i].id = opts[i].id || `sh-opt-${i}`); sortList.focus(); sortList.dataset.i = i; };
+    const choose = (i) => {
+      cur = i; opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
+      sortLabel.textContent = opts[i].textContent;
+      const keys = [...order].sort(SORTS[opts[i].dataset.sort]);
+      keys.forEach((k) => grid.appendChild(grid.querySelector(`[data-key="${k}"]`).closest('li')));
+      closeSort();
+    };
+    sortBtn.addEventListener('click', () => (sortList.hidden ? openSort() : closeSort()));
+    opts.forEach((o, i) => { o.addEventListener('click', () => choose(i)); o.addEventListener('mousemove', () => focusOpt(i)); });
+    sortList.addEventListener('keydown', (e) => {
+      const i = +sortList.dataset.i || 0;
+      if (e.key === 'ArrowDown') { e.preventDefault(); focusOpt(Math.min(opts.length - 1, i + 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); focusOpt(Math.max(0, i - 1)); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); }
+      else if (e.key === 'Escape' || e.key === 'Tab') closeSort(e.key === 'Escape');
+    });
+    document.addEventListener('click', (e) => { if (!sortList.hidden && !e.target.closest('.sh-sort')) closeSort(false); });
+
+    // filter buttons: show only the products with that tag
+    const filterBtns = [...document.querySelectorAll('[data-filter]')];
+    function setFilter(f) {
+      let shown = 0;
+      document.querySelectorAll('#sh-grid > li').forEach((li) => {
+        const on = f === 'all' || li.dataset.tags.split(' ').includes(f);
+        li.hidden = !on; if (on) shown++;
+      });
+      filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+      document.getElementById('sh-empty').hidden = shown > 0;
+    }
+    filterBtns.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+
+    // product page (opens over the grid)
+    const sheet = document.getElementById('sh-sheet');
+    let opener = null;
+    function open(key, push = true) {
+      const it = ITEMS.find((i) => i.key === key);
+      if (!it) return;
+      const buy = BUY[it.key]
+        ? `<a class="pill pill--solid" href="${BUY[it.key]}" target="_blank" rel="noopener">Buy</a>`
+        : `<span class="pill pill--solid is-off" aria-disabled="true">Buy — coming soon</span>`;
+      sheet.innerHTML = `
+        <button type="button" class="pill sh-close" data-close>Close <span aria-hidden="true">✕</span></button>
+        <div class="sh-page">
+          <div class="sh-gallery">
+            <div class="sh-main">${image(it, 0)}</div>
+            <div class="sh-thumbs">${[0, 1, 2, 3].map((n) => `<button type="button" class="sh-thumb${n ? '' : ' on'}" data-n="${n}" aria-label="Image ${n + 1}">${image(it, n)}</button>`).join('')}</div>
+          </div>
+          <div class="sh-info">
+            <h2 id="sh-title">${esc(it.title)}</h2>
+            <p class="sh-cost">${esc(price(it))}</p>
+            <div class="sh-actions">${buy}${it.read ? `<a class="pill" href="${it.read}">Read online</a>` : ''}</div>
+            ${it.text.map((t) => `<p>${esc(t)}</p>`).join('')}
+            <p>First order? The Introduction book comes with it.</p>
+            <h3>Contents</h3>
+            <ul class="sh-contents">${it.contents.map((c) => `<li>→ ${esc(c)}</li>`).join('')}</ul>
+          </div>
+        </div>`;
+      sheet.querySelector('[data-close]').addEventListener('click', () => close());
+      sheet.querySelectorAll('.sh-thumb').forEach((t) => t.addEventListener('click', () => {
+        sheet.querySelector('.sh-main').innerHTML = image(it, Number(t.dataset.n));
+        sheet.querySelectorAll('.sh-thumb').forEach((x) => x.classList.toggle('on', x === t));
+      }));
+      if (!sheet.open) sheet.showModal();
+      sheet.focus();
+      sheet.scrollTop = 0;
+      document.documentElement.classList.add('ab-locked');
+      if (push) history.pushState({ item: key }, '', `#${key}`);
+    }
+    function close(pop = true) {
+      if (sheet.open) sheet.close();
+      document.documentElement.classList.remove('ab-locked');
+      if (pop && location.hash) history.pushState({}, '', location.pathname);
+      opener?.focus();
+    }
+    document.querySelectorAll('.sh-card').forEach((c) => c.addEventListener('click', () => { opener = c; open(c.dataset.key); }));
+    sheet.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    addEventListener('popstate', () => { const k = location.hash.slice(1); if (k) open(k, false); else close(false); });
+    if (location.hash) open(location.hash.slice(1), false);   // store.html#attach opens that product
+
+    // Pick for me: a dot hops from product to product like the claw machine choosing, slows down, and lands on one
+    const pickBtn = document.getElementById('sh-pick');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pickBtn.addEventListener('click', () => {
+      if (pickBtn.getAttribute('aria-busy') === 'true') return;
+      const cards = [...grid.querySelectorAll('li:not([hidden]) .sh-card')];
+      if (!cards.length) return;
+      const win = Math.floor(Math.random() * cards.length);
+      const hops = calm ? 0 : cards.length * 2 + win;   // goes round twice, then stops on the winner
+      pickBtn.setAttribute('aria-busy', 'true');
+      let i = 0;
+      const clear = () => cards.forEach((c) => c.classList.remove('is-pick', 'is-won'));
+      (function hop() {
+        clear();
+        const c = cards[i % cards.length];
+        c.classList.add('is-pick');
+        if (i < hops) { const k = i / Math.max(hops, 1); i++; setTimeout(hop, 55 + 420 * k ** 3); return; }
+        // landed: the dot swells to fill the cover, then the product opens
+        c.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+        setTimeout(() => c.classList.add('is-won'), calm ? 0 : 350);
+        setTimeout(() => { clear(); pickBtn.removeAttribute('aria-busy'); opener = c; open(c.dataset.key); }, calm ? 0 : 1100);
+      })();
+    });
+  </script>
+</body>
+</html>
