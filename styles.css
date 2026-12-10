@@ -444,6 +444,7 @@ body.store { --a: #ecebe8; --b: #1d1d1d; --accent: #1d1d1d; }
 .sh-fill, .sh-stripes, .sh-img img, .sh-main img, .sh-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sh-stripes { display: grid; grid-template-columns: repeat(6, 1fr); }
 /* store grid: hovering a card swaps the cover for one of the book's spreads */
+/* store grid: the front cover at rest; hovering a card fades in one of the book's spreads */
 .sh-img .sh-alt { opacity: 0; transition: opacity .3s ease; }
 .sh-card:hover .sh-img .sh-alt, .sh-card:focus-visible .sh-img .sh-alt { opacity: 1; }
 @media (hover: none) { .sh-img .sh-alt { display: none; } }

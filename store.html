@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Store | Adapted</title>
-  <link rel="icon" href="assets/icons/favicon-store.svg" type="image/svg+xml" />
-  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" href="assets/icons/favicon-store.svg?v=3" type="image/svg+xml" />
+  <link rel="icon" href="assets/icons/favicon-32.png?v=3" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3" />
   <meta name="description" content="Print editions of Adapted, a serial exploration of biomimicry." />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Regular.otf" as="font" type="font/otf" crossorigin />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Medium.otf" as="font" type="font/otf" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261210q" />
+  <link rel="stylesheet" href="styles.css?v=20261210s" />
 </head>
 <body class="reader store">
   <a href="#sh-grid" class="skip">Skip to the products</a>
@@ -116,8 +116,8 @@
         <span class="sh-price">${esc(price(it))}</span>
       </button></li>`).join('');
 
-    // sort menu: reorders the cards in place
     const grid = document.getElementById('sh-grid');
+    // sort menu: reorders the cards in place
     const num = (k) => { const v = parseFloat(String(PRICE[k] || '').replace(/[^0-9.]/g, '')); return Number.isFinite(v) ? v : null; };
     const byPrice = (dir) => (a, b) => { const x = num(a), y = num(b); if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1; return dir * (x - y); };
     const title = (k) => ITEMS.find((i) => i.key === k).title.split(': ').pop();   // sort by the name after "Adapted 01:"

@@ -3,7 +3,7 @@ import { BOOKS } from './js/books-data.js';
 import { renderFooter } from './js/footer.js?v=20261210b';
 import { reflectionHTML, initReflection } from './js/reflection.js?v=20261209c';
 import { playTitle } from './js/play.js?v=20261210b';
-import { setFavicon } from './js/favicon.js?v=20261210a';
+import { setFavicon } from './js/favicon.js?v=20261210b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -120,7 +120,7 @@ renderFooter($('.site-foot'), { bg: book.colorA, fg: book.colorB });   // this i
   const lum = (h) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };
   const [dark, light] = lum(book.colorA) < lum(book.colorB) ? [book.colorA, book.colorB] : [book.colorB, book.colorA];
   $('.site-logo').style.setProperty('--lbg', dark);
-  setFavicon(dark, light);   // the tab icon matches: the darker colour, the lighter one in dark mode
+  setFavicon(dark, light);   // tab icon: the symbol in the darker colour on a tile of the lighter one
 }
 
 // chapter nav (the Reflection has no tab of its own)
