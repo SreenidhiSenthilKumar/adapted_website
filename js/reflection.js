@@ -512,9 +512,8 @@ export function reflectionHTML(book) {
     ? range(c.control.label, 0, 100, Math.round(c.control.value * 100))
     : pills(c.control.options, 0);
   return `
-<section class="reflection rf" id="reflection" aria-labelledby="rf-h" style="--rbg:${bg};--rfg:${fg}">
+<section class="reflection rf" id="reflection" aria-label="Reflection" style="--rbg:${bg};--rfg:${fg}">
   ${DEFS}
-  <h2 class="rf-title" id="rf-h">Reflection <span class="rf-dot" aria-hidden="true"></span></h2>
   <div class="rf-grid">
     <div class="rf-right">
       <p class="rf-sum">${esc(c.summary)}</p>

@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>About the Series — Adapted</title>
+  <title>About the Series | Adapted</title>
+  <link rel="icon" href="assets/icons/favicon-about.svg?v=2" type="image/svg+xml" />
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <meta name="description" content="Adapted is an ongoing publication series examining how biological strategies translate into human engineering." />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Regular.otf" as="font" type="font/otf" crossorigin />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Medium.otf" as="font" type="font/otf" crossorigin />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Bold.otf" as="font" type="font/otf" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261204b" />
+  <link rel="stylesheet" href="styles.css?v=20261210q" />
 </head>
 <body class="reader about">
   <a href="#ab-grid" class="skip">Skip to the sections</a>
   <header class="r-top">
     <div class="r-top-row site-nav">
-      <a class="site-logo" href="index.html" aria-label="Adapted — home">ADAPTED<span class="site-dot" aria-hidden="true"></span></a>
+      <a class="site-logo" href="index.html" aria-label="Adapted — home" style="--lbg:#4D2156"><svg class="site-mark" viewBox="-57 -57 114 114" aria-hidden="true"><g><line x2="0.0" y2="-40.0"/><line x2="34.64" y2="-20.0"/><line x2="34.64" y2="20.0"/><line x2="0.0" y2="40.0"/><line x2="-34.64" y2="20.0"/><line x2="-34.64" y2="-20.0"/><circle cx="0.0" cy="-40.0" r="16"/><circle cx="34.64" cy="-20.0" r="16"/><circle cx="34.64" cy="20.0" r="16"/><circle cx="0.0" cy="40.0" r="16"/><circle cx="-34.64" cy="20.0" r="16"/><circle cx="-34.64" cy="-20.0" r="16"/><circle r="18"/></g></svg>ADAPTED</a>
       <nav class="site-links" aria-label="Site"><a href="store.html">STORE</a><a href="about.html" aria-current="page">ABOUT</a></nav>
     </div>
   </header>
@@ -121,7 +124,7 @@
 
   <footer class="site-foot"></footer>
   <script type="module">
-    import { renderFooter } from './js/footer.js';
+    import { renderFooter } from './js/footer.js?v=20261210b';
     renderFooter(document.querySelector('.site-foot'), { bg: '#4D2156', fg: '#F36145' });   // deep purple + orange (differs from the last section row)
   </script>
 
@@ -142,7 +145,8 @@
     function closeSheets(pop = true) {
       sheets.forEach((s) => s.open && s.close());
       document.documentElement.classList.remove('ab-locked');
-      if (pop && location.hash) history.pushState({}, '', location.pathname + location.search);
+      // step back over the entry openSheet added, so Back doesn't reopen the section; a deep link just drops its hash
+      if (pop && location.hash) { if (history.state?.sheet) history.back(); else history.replaceState(null, '', location.pathname + location.search); }
       opener?.focus();
     }
     document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { opener = b; openSheet(b.dataset.open); }));

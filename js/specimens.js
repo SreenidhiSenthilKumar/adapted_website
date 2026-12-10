@@ -65,15 +65,6 @@ function variableTube(curve, { segments = 120, radial = 24, radiusFn, squash = [
   return g;
 }
 
-function capsuleBetween(a, b, r, mat, seg = 10) {
-  const len = a.distanceTo(b);
-  const g = new THREE.CapsuleGeometry(r, Math.max(0.0001, len), 6, seg);
-  const m = new THREE.Mesh(g, mat);
-  m.position.copy(a).add(b).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  return m;
-}
-
 function smoothstep(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
 // Paint a texture on a canvas. color=true marks it sRGB (for colour maps); false for bump/roughness data.

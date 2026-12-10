@@ -26,7 +26,7 @@ function fitWordmark(el) {
 // pagePair: { bg, fg } — the footer's colours on this page
 export function renderFooter(el, pagePair = DEFAULT) {
   if (!el) return;
-  const link = (l) => `<li><a href="${l.href}" data-bg="${l.bg}" data-fg="${l.fg}">${l.label}</a></li>`;
+  const link = (l) => `<li><a href="${l.href}">${l.label}</a></li>`;
   el.innerHTML = `
     <div class="sf-top">
       <p class="sf-tag">From nature, to object.</p>
@@ -38,8 +38,8 @@ export function renderFooter(el, pagePair = DEFAULT) {
 
   apply(el, pagePair);
   const reset = () => apply(el, pagePair);
-  el.querySelectorAll('.sf-cols a').forEach((a) => {
-    const pair = { bg: a.dataset.bg, fg: a.dataset.fg };
+  el.querySelectorAll('.sf-cols a').forEach((a, i) => {
+    const pair = SITE[i];
     a.addEventListener('mouseenter', () => apply(el, pair));
     a.addEventListener('focus', () => apply(el, pair));
     a.addEventListener('mouseleave', reset);

@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Store — Adapted</title>
+  <title>Store | Adapted</title>
+  <link rel="icon" href="assets/icons/favicon-store.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <meta name="description" content="Print editions of Adapted, a serial exploration of biomimicry." />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Regular.otf" as="font" type="font/otf" crossorigin />
   <link rel="preload" href="assets/fonts/ABCArealTrial-Medium.otf" as="font" type="font/otf" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261204b" />
+  <link rel="stylesheet" href="styles.css?v=20261210q" />
 </head>
 <body class="reader store">
   <a href="#sh-grid" class="skip">Skip to the products</a>
   <header class="r-top">
     <div class="r-top-row site-nav">
-      <a class="site-logo" href="index.html" aria-label="Adapted — home">ADAPTED<span class="site-dot" aria-hidden="true"></span></a>
+      <a class="site-logo" href="index.html" aria-label="Adapted — home" style="--lbg:#F36145"><svg class="site-mark" viewBox="-57 -57 114 114" aria-hidden="true"><g><line x2="0.0" y2="-40.0"/><line x2="34.64" y2="-20.0"/><line x2="34.64" y2="20.0"/><line x2="0.0" y2="40.0"/><line x2="-34.64" y2="20.0"/><line x2="-34.64" y2="-20.0"/><circle cx="0.0" cy="-40.0" r="16"/><circle cx="34.64" cy="-20.0" r="16"/><circle cx="34.64" cy="20.0" r="16"/><circle cx="0.0" cy="40.0" r="16"/><circle cx="-34.64" cy="20.0" r="16"/><circle cx="-34.64" cy="-20.0" r="16"/><circle r="18"/></g></svg>ADAPTED</a>
       <nav class="site-links" aria-label="Site"><a href="store.html" aria-current="page">STORE</a><a href="about.html">ABOUT</a></nav>
     </div>
   </header>
@@ -21,14 +24,14 @@
   <main>
     <h1 class="sr-only">Store</h1>
     <div class="sh-filters" role="group" aria-label="Filter products">
-      <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" class="pill" data-filter="set" aria-pressed="false">Set</button>
-      <button type="button" class="pill" data-filter="issue" aria-pressed="false">Single issues</button>
-      <button type="button" class="pill" data-filter="animal" aria-pressed="false">Animals</button>
-      <button type="button" class="pill" data-filter="plant" aria-pressed="false">Plants</button>
-      <button type="button" class="pill sh-pick" id="sh-pick"><span class="sh-pick-dot" aria-hidden="true"></span>Pick for me</button>
+      <button type="button" class="pill" data-filter="all" style="--ha:#5D1C3E;--hb:#B4F8B6" aria-pressed="true">All</button>
+      <button type="button" class="pill" data-filter="set" style="--ha:#F3D8FE;--hb:#5D1C3E" aria-pressed="false" hidden>Set</button>
+      <button type="button" class="pill" data-filter="issue" style="--ha:#98EDF6;--hb:#794E45" aria-pressed="false">Single issues</button>
+      <button type="button" class="pill" data-filter="animal" style="--ha:#F2F278;--hb:#4D2156" aria-pressed="false">Animals</button>
+      <button type="button" class="pill" data-filter="plant" style="--ha:#B4F8B6;--hb:#715C3B" aria-pressed="false">Plants</button>
+      <button type="button" class="pill sh-pick" id="sh-pick" style="--ha:#4D2156;--hb:#F3D8FE"><span class="sh-pick-dot" aria-hidden="true"></span>Pick for me</button>
       <div class="sh-sort">
-        <button type="button" class="pill sh-sort-btn" id="sh-sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-sort-list"><span id="sh-sort-label">Sort</span><span class="sh-caret" aria-hidden="true"></span></button>
+        <button type="button" class="pill sh-sort-btn" id="sh-sort-btn" style="--ha:#FEEAA1;--hb:#5D1C3E" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-sort-list"><span id="sh-sort-label">Sort</span><span class="sh-caret" aria-hidden="true"></span></button>
         <ul class="sh-sort-list" id="sh-sort-list" role="listbox" aria-label="Sort products" tabindex="-1" hidden>
           <li role="option" data-sort="az" aria-selected="false">Alphabetically, A–Z</li>
           <li role="option" data-sort="za" aria-selected="false">Alphabetically, Z–A</li>
@@ -48,7 +51,7 @@
 
   <script type="module">
     import { BOOKS } from './js/books-data.js';
-    import { renderFooter } from './js/footer.js';
+    import { renderFooter } from './js/footer.js?v=20261210b';
     renderFooter(document.querySelector('.site-foot'), { bg: '#F36145', fg: '#F3D8FE' });   // orange + lilac
 
     /* ---------------------------------------------------------------- edit here
@@ -61,6 +64,8 @@
     const BUY = { bundle: '', attach: '', protect: '', regulate: '', move: '', conceal: '', grow: '' };
     // RELEASED: release order for the date sort (higher = newer).
     const RELEASED = { attach: 1, protect: 2, regulate: 3, move: 4, conceal: 5, grow: 6, bundle: 7 };
+    // SHOW_BUNDLE: set to true to bring back the "First Six" set (and its Set filter) once it has a photo.
+    const SHOW_BUNDLE = false;
 
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const six = BOOKS.slice(0, 6);
@@ -92,9 +97,10 @@
         contents: six.map((b) => `${b.issue} ${b.name} — ${b.organism}`),
       },
       ...BOOKS.map(product),
-    ];
+    ].filter((it) => SHOW_BUNDLE || it.key !== 'bundle');
+    if (SHOW_BUNDLE) document.querySelector('[data-filter="set"]').hidden = false;
 
-    const photo = (key, n) => `assets/img/store/${key}${n > 1 ? '-' + n : ''}.jpg`;
+    const photo = (key, n) => `assets/img/store/${key}${n > 1 ? '-' + n : ''}.jpg?v=12`;   // bump v when replacing photos
     const fill = (it, n) => it.stripes && n === 0
       ? `<span class="sh-stripes">${it.stripes.map((c) => `<i style="background:${c}"></i>`).join('')}</span>`
       : `<span class="sh-fill" style="background:${it.fills[n % it.fills.length]}"></span>`;
@@ -105,7 +111,7 @@
     // grid of products
     document.getElementById('sh-grid').innerHTML = ITEMS.map((it) => `
       <li data-tags="${it.tags.join(' ')}"><button type="button" class="sh-card" data-key="${it.key}" aria-haspopup="dialog">
-        <span class="sh-img">${image(it, 0)}</span>
+        <span class="sh-img">${image(it, 0)}<img class="sh-alt" src="${photo(it.key, 2)}" alt="" loading="lazy" onerror="this.remove()" /></span>
         <span class="sh-name">${esc(it.title)}</span>
         <span class="sh-price">${esc(price(it))}</span>
       </button></li>`).join('');
@@ -168,10 +174,10 @@
       const it = ITEMS.find((i) => i.key === key);
       if (!it) return;
       const buy = BUY[it.key]
-        ? `<a class="pill pill--solid" href="${BUY[it.key]}" target="_blank" rel="noopener">Buy</a>`
+        ? `<a class="pill pill--solid" style="--ha:#F36145;--hb:#4D2156" href="${BUY[it.key]}" target="_blank" rel="noopener">Buy</a>`
         : `<span class="pill pill--solid is-off" aria-disabled="true">Buy — coming soon</span>`;
       sheet.innerHTML = `
-        <button type="button" class="pill sh-close" data-close>Close <span aria-hidden="true">✕</span></button>
+        <button type="button" class="pill sh-close" style="--ha:#F2F278;--hb:#4D2156" data-close>Close <span aria-hidden="true">✕</span></button>
         <div class="sh-page">
           <div class="sh-gallery">
             <div class="sh-main">${image(it, 0)}</div>
@@ -180,7 +186,7 @@
           <div class="sh-info">
             <h2 id="sh-title">${esc(it.title)}</h2>
             <p class="sh-cost">${esc(price(it))}</p>
-            <div class="sh-actions">${buy}${it.read ? `<a class="pill" href="${it.read}">Read online</a>` : ''}</div>
+            <div class="sh-actions">${buy}${it.read ? `<a class="pill" href="${it.read}" style="--ha:#794E45;--hb:#FEEAA1">Read online</a>` : ''}</div>
             ${it.text.map((t) => `<p>${esc(t)}</p>`).join('')}
             <p>First order? The Introduction book comes with it.</p>
             <h3>Contents</h3>
@@ -201,7 +207,8 @@
     function close(pop = true) {
       if (sheet.open) sheet.close();
       document.documentElement.classList.remove('ab-locked');
-      if (pop && location.hash) history.pushState({}, '', location.pathname);
+      // step back over the entry open() added, so Back doesn't reopen the product; a deep link just drops its hash
+      if (pop && location.hash) { if (history.state?.item) history.back(); else history.replaceState(null, '', location.pathname + location.search); }
       opener?.focus();
     }
     document.querySelectorAll('.sh-card').forEach((c) => c.addEventListener('click', () => { opener = c; open(c.dataset.key); }));

@@ -28,9 +28,9 @@ function track(cover, onFrame) {
     p.x = e.clientX; p.y = e.clientY; p.in = true;
   });
   cover.addEventListener('pointerleave', () => { p.in = false; });
-  let on = true;
-  new IntersectionObserver(([en]) => (on = en.isIntersecting)).observe(cover);
-  (function frame() { requestAnimationFrame(frame); if (on) { onFrame(p); p.vx *= 0.5; p.vy *= 0.5; } })();
+  let on = false, raf = 0;
+  const frame = () => { if (!on) { raf = 0; return; } onFrame(p); p.vx *= 0.5; p.vy *= 0.5; raf = requestAnimationFrame(frame); };
+  new IntersectionObserver(([en]) => { on = en.isIntersecting; if (on && !raf) raf = requestAnimationFrame(frame); }).observe(cover);
   return p;
 }
 

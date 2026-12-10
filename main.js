@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { BOOKS } from './js/books-data.js';
-import { buildCapsule } from './js/specimens.js';
+import { buildCapsule } from './js/specimens.js?v=20261210b';
 
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage');
@@ -136,20 +136,10 @@ box(W - 0.1, 0.04, D - 0.1, innerWhite, 0, FLOOR_Y + 0.02, 0);
 // corner posts
 const postW = 0.12;
 for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(postW, GLASS_H, postW, postMetal, sx * (W / 2 - postW / 2), FLOOR_Y + GLASS_H / 2, sz * (D / 2 - postW / 2));
-// header box with engraved title
-const headerCanvas = document.createElement('canvas'); headerCanvas.width = 2048; headerCanvas.height = 360;
-const headerTex = new THREE.CanvasTexture(headerCanvas); headerTex.colorSpace = THREE.SRGBColorSpace; headerTex.anisotropy = 8;
-const headerFront = new THREE.MeshPhysicalMaterial({ ...steelFinish, map: headerTex, anisotropyRotation: 0 });
+// header box
 const header = new THREE.Mesh(new THREE.BoxGeometry(W, HEAD_H, D), [metal, metal, metal, metal, metalV, metal]);   // same brushed steel as the cabinet front
 header.position.set(0, TOP_Y + HEAD_H / 2, 0);
 machine.add(header);
-function paintHeader() {
-  const x = headerCanvas.getContext('2d');
-  const img = brushed.image;
-  for (let i = 0; i < 4; i++) x.drawImage(img, i * 512, 0, 512, 360);
-  headerTex.needsUpdate = true;
-}
-paintHeader();
 // header lip
 box(W + 0.06, 0.05, D + 0.06, darkMetal, 0, TOP_Y + 0.025, 0);
 // glass panels (front, back, sides)
@@ -302,11 +292,14 @@ function updateStatus(s) { $('#status').textContent = s; }
 /* ------------------------------------------------------------- input */
 const keys = new Set();
 window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;   // leave browser shortcuts (⌘← etc.) alone
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd', 'w', 's', 'A', 'D', 'W', 'S'].includes(e.key)) { keys.add(e.key.toLowerCase()); e.preventDefault(); }
-  if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement?.closest('#index')) return; e.preventDefault(); startDrop(); }
+  // Space/Enter drop the claw, except on a focused link or button (STORE, ABOUT, the issue list, Grab), which keep their own action
+  if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest?.('a, button')) return; e.preventDefault(); startDrop(); }
   if (e.key === 't' || e.key === 'T') shake();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());   // a key held while switching away never sends keyup
 
 // on-screen joystick
 const joy = $('#joy'), nub = $('#joy-nub');
@@ -402,9 +395,10 @@ function openIssue(book, screenPos) {
   // the opener uses the issue's colours inverted from its pages (Conceal's pages are already flipped)
   const inv = book.key === 'conceal', bg = inv ? book.colorA : book.colorB, fg = inv ? book.colorB : book.colorA;
   wipe.style.setProperty('--a', bg);
+  wipe.dataset.issue = book.key;
   wipe.style.setProperty('--x', screenPos.x + 'px');
   wipe.style.setProperty('--y', screenPos.y + 'px');
-  wipe.innerHTML = `<div class="wipe-inner" style="color:${fg}"><strong>${book.name}</strong></div>`;
+  wipe.innerHTML = `<div class="wipe-inner" style="color:${fg}"><strong>${[...book.name].map((c) => `<span>${c}</span>`).join('')}</strong></div>`;
   wipe.classList.add('go');
   setTimeout(() => { location.href = `read.html?issue=${book.key}`; }, reduceMotion ? 150 : 1100);
 }
@@ -557,6 +551,12 @@ function resize() {
   camTarget.set(0, 3.25, 0); // vertical middle of the machine
   baseCam.set(0, camTarget.y + 1.1, dist + D / 2);
   camera.position.copy(baseCam);
+  // portrait screens: lift the machine up under the header so the controls
+  // and issue list get the free space at the bottom instead of covering it
+  const visH = 2 * dist * Math.tan(fovR / 2);
+  const topPx = h / 2 - (3.45 / visH) * h; // where the machine's roof lands
+  const lift = h > w * 1.15 ? Math.max(0, topPx - 72) : 0;
+  if (lift) camera.setViewOffset(w, h, 0, lift, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
